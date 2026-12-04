@@ -1,0 +1,12 @@
+# Local-kind demo volume. Replace with a managed StorageClass outside kind.
+apiVersion: v1
+kind: PersistentVolume
+metadata: { name: campus-db-pv }
+spec:
+  capacity: { storage: 1Gi }
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  hostPath:
+    path: /var/local/campus-event-hub-postgres
+    type: DirectoryOrCreate

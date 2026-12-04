@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: campus-event-hub
+  namespace: campus-events
+  labels: { app: campus-event-hub }
+spec:
+  type: ClusterIP
+  selector: { app: campus-event-hub }
+  ports: [{ name: http, port: 80, targetPort: http }]

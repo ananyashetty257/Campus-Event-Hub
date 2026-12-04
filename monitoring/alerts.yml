@@ -1,0 +1,18 @@
+groups:
+  - name: campus-event-hub.rules
+    rules:
+      - alert: CampusEventHubDown
+        expr: up{job="campus-event-hub"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations: { summary: "Campus Event Hub scrape target is down" }
+      - alert: CampusEventHubHighErrors
+        expr: sum(rate(campus_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(campus_http_requests_total[5m])), 1) > 0.05
+        for: 2m
+        labels: { severity: warning }
+        annotations: { summary: "Campus Event Hub 5xx rate is above 5%" }
+      - alert: CampusEventHubHighLatency
+        expr: histogram_quantile(0.95, sum(rate(campus_http_request_duration_seconds_bucket[5m])) by (le)) > 0.5
+        for: 3m
+        labels: { severity: warning }
+        annotations: { summary: "Campus Event Hub p95 latency exceeds 500ms" }

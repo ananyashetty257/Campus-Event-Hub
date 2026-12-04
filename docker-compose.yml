@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16-alpine
+    ports: ["127.0.0.1:5432:5432"]
+    environment:
+      POSTGRES_DB: campus_events
+      POSTGRES_USER: campus
+      POSTGRES_PASSWORD: ${PGPASSWORD:-campus-demo-password}
+    volumes:
+      - campus_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  app:
+    build: .
+    image: campus-event-hub:local
+    environment:
+      NODE_ENV: production
+      APP_ENV: compose-demo
+      APP_VERSION: 1.0.0
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: campus_events
+      PGUSER: campus
+      PGPASSWORD: ${PGPASSWORD:-campus-demo-password}
+    ports: ["3000:3000"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  campus_db_data:

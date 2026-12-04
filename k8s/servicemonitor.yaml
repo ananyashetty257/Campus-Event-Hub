@@ -1,0 +1,10 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: campus-event-hub
+  namespace: campus-events
+  labels: { release: kube-prometheus-stack }
+spec:
+  selector: { matchLabels: { app: campus-event-hub } }
+  namespaceSelector: { matchNames: [campus-events] }
+  endpoints: [{ port: http, path: /metrics, interval: 15s }]
